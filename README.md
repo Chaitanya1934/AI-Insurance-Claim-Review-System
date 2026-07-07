@@ -1,161 +1,264 @@
-# HackerRank Orchestrate
+# AI Insurance Claim Review System
 
-Starter repository for the **HackerRank Orchestrate** 24-hour hackathon.
+An AI-powered multimodal claim verification system that analyzes insurance claims using visual evidence, user claim descriptions, historical patterns, and intelligent decision-making agents.
 
-Build a system that verifies visual evidence for damage claims across three object types: **cars**, **laptops**, and **packages**.
-
-Your system will receive claim conversations, one or more submitted images, user claim history, and minimum evidence requirements. It must decide whether the submitted images support the claim, contradict it, or do not provide enough information.
-
-Read [`problem_statement.md`](./problem_statement.md) for the full task spec, input/output schema, and allowed values.
+Built as part of **HackerRank Orchestrate 2026**, this project explores how AI agents and multimodal reasoning can improve the insurance claim review workflow by automating evidence validation, damage analysis, risk assessment, and final claim decisions.
 
 ---
 
-## Contents
+## Overview
 
-1. [Repository layout](#repository-layout)
-2. [What you need to build](#what-you-need-to-build)
-3. [Where your code goes](#where-your-code-goes)
-4. [Quickstart](#quickstart)
-5. [Evaluation](#evaluation)
-6. [Chat transcript logging](#chat-transcript-logging)
-7. [Submission](#submission)
-8. [Judge interview](#judge-interview)
+Traditional insurance claim processing requires manual inspection of images, documents, and user statements. This can be slow, inconsistent, and difficult to scale.
 
----
+This project implements an AI-based review pipeline that evaluates:
 
-## Repository layout
+- Submitted damage images
+- User claim descriptions
+- Claim history
+- Evidence requirements
+- Risk indicators
 
-```text
-.
-├── AGENTS.md                         # Rules for AI coding tools + transcript logging
-├── problem_statement.md              # Full task description and I/O schema
-├── README.md                         # You are here
-├── code/                             # Build your solution here
-│   ├── main.py                       # Suggested terminal entry point
-│   └── evaluation/
-│       └── main.py                   # Suggested evaluation entry point
-└── dataset/
-    ├── sample_claims.csv             # Inputs + expected outputs for development
-    ├── claims.csv                    # Inputs only; run your system on these rows
-    ├── user_history.csv              # Historical claim counts and risk context
-    ├── evidence_requirements.csv     # Minimum image evidence requirements
-    └── images/
-        ├── sample/                   # Images referenced by sample_claims.csv
-        └── test/                     # Images referenced by claims.csv
-```
+The system generates structured decisions explaining whether a claim is:
+
+- Supported by evidence
+- Contradicted by evidence
+- Not enough information to decide
 
 ---
 
-## What you need to build
+## Key Features
 
-A system that, for each row in `dataset/claims.csv`, produces one row in `output.csv`.
+### Multimodal Damage Analysis
 
-Input fields:
+Analyzes uploaded claim images to identify:
 
-| Column | Meaning |
-|---|---|
-| `user_id` | User submitting the claim; use this to look up `dataset/user_history.csv` |
-| `image_paths` | One or more submitted image paths, separated by semicolons |
-| `user_claim` | Chat transcript describing the issue |
-| `claim_object` | `car`, `laptop`, or `package` |
+- Object type
+- Damaged component
+- Visible issues
+- Severity level
+- Image validity
 
-Required output fields:
+Supported categories:
 
-| Column | Meaning |
-|---|---|
-| `evidence_standard_met` | Whether the image set is sufficient to evaluate the claim |
-| `evidence_standard_met_reason` | Short reason for the evidence decision |
-| `risk_flags` | Semicolon-separated risk flags, or `none` |
-| `issue_type` | Visible issue type |
-| `object_part` | Relevant object part |
-| `claim_status` | `supported`, `contradicted`, or `not_enough_information` |
-| `claim_status_justification` | Concise explanation grounded in the image evidence |
-| `supporting_image_ids` | Image IDs supporting the decision, or `none` |
-| `valid_image` | Whether the image set is usable for automated review |
-| `severity` | `none`, `low`, `medium`, `high`, or `unknown` |
+- Cars
+- Laptops
+- Packages
 
-Hard requirements:
-
-- Must read the provided CSV files and local images.
-- Must produce `output.csv` with the exact schema in `problem_statement.md`.
-- Must include an evaluation workflow
-- Must avoid hardcoded test labels or file-specific answers.
-
-Beyond that you are free to bring your own approach: VLMs, LLMs, structured prompting, rule layers, batching, caching, evaluation pipelines, model comparison, or anything else.
 
 ---
 
-## Where your code goes
+### Multi-Agent Architecture
 
-All of your work belongs in [`code/`](./code/). The repo ships with empty starter files that you can grow into your full solution.
+The solution follows an agent-based workflow where specialized components handle different responsibilities.
 
-Suggested conventions:
+### Image Analyzer Agent
 
-- Put your main runnable solution in `code/main.py`, or document your own entry point clearly.
-- Put evaluation code under `code/evaluation/` or an `evaluation/` folder included in your final `code.zip`.
-- Write final predictions to `output.csv`.
+Responsible for:
 
----
+- Processing visual evidence
+- Detecting visible damage
+- Identifying affected parts
+- Estimating severity
 
-## Quickstart
 
-Clone this repository:
+### Evidence Validator Agent
 
-```bash
-git clone git@github.com:interviewstreet/hackerrank-orchestrate-june26.git
-cd hackerrank-orchestrate-june26
-```
+Checks:
 
-You are free to use any language or runtime. Python, JavaScript, and TypeScript are all reasonable choices.
+- Image quality
+- Required evidence availability
+- Whether submitted images satisfy claim requirements
 
----
 
-## Evaluation
+### Risk Assessment Agent
 
-The evaluation report should include:
+Evaluates:
 
-- metrics on `dataset/sample_claims.csv`
-- at least two strategies, prompts, or model configurations compared
-- the final strategy used for `output.csv`
-- operational analysis covering model calls, token usage, image usage, approximate cost, runtime, and TPM/RPM considerations
+- User claim history
+- Suspicious patterns
+- Risk indicators
 
----
 
-## Chat transcript logging
+### Decision Engine
 
-This repo ships with an `AGENTS.md` that modern AI coding tools may read. It instructs the tool to append conversation turns to a shared log file:
+Combines outputs from all agents and produces:
 
-| Platform | Path |
-|---|---|
-| macOS / Linux | `$HOME/hackerrank_orchestrate/log.txt` |
-| Windows | `%USERPROFILE%\hackerrank_orchestrate\log.txt` |
-
-You will upload this log as your chat transcript at submission time. The chat transcript means your conversation with the AI coding tool you used to build the system. It is not the runtime logs, reasoning trace, or conversation history produced by the claim-verification agent you are building.
-
-If you use multiple AI tools, include the relevant conversation logs from all of them in the same transcript file. Separate each tool's section with a clear divider and label it with the tool name.
-
-Never paste secrets into the chat. If secrets are needed, use environment variables.
+- Claim decision
+- Explanation
+- Supporting evidence references
 
 ---
 
-## Submission
+## System Workflow
 
-Submit the following files as instructed by HackerRank:
 
-1. **Code zip**: zip your runnable solution, README, prompts/configs, and evaluation folder. Exclude virtualenvs, `node_modules`, build artifacts, and unnecessary generated files.
-2. **Predictions CSV**: your final `output.csv` for all rows in `dataset/claims.csv`.
-3. **Chat transcript**: the `log.txt` from the path in [Chat transcript logging](#chat-transcript-logging).
+User Claim + Images + History
 
-Before submitting, confirm:
+↓
 
-- `output.csv` has one row per row in `dataset/claims.csv`.
-- `output.csv` has the exact required columns in the exact required order.
-- Your evaluation files are included in `code.zip`.
+Image Analysis Agent
+
+↓
+
+Evidence Validation Agent
+
+↓
+
+Risk Assessment Agent
+
+↓
+
+Decision Engine
+
+↓
+
+Final Claim Status + Explanation
+
 
 ---
 
-## Judge interview
+## Output Generated
+Field ---> Description
 
-After submission, the AI Judge may ask about your approach, implementation decisions, model usage, evaluation strategy, and how you used AI while building the solution.
+evidence_standard_met---> Boolean indicating whether provided evidence is sufficient
 
-Be prepared to explain your solution in detail.
+evidence_standard_met_reason---> Detailed explanation of the evidence evaluation
+
+risk_flags---> List of detected risk indicators or anomalies
+
+issue_type---> Type of damage or problem detected
+
+object_part---> "Specific affected component (e.g., bumper, screen)"
+
+claim_status---> Final claim decision status
+
+claim_status_justification---> Comprehensive reasoning behind the final decision
+
+supporting_image_ids---> IDs of images validating the decision
+
+valid_image---> Image usability and integrity check
+
+severity---> Estimated damage severity level
+
+## Project Structure
+
+
+AI-Insurance-Claim-Review-System
+
+│
+├── code/
+│   ├── agents/
+│   │   ├── claim_analyzer.py
+│   │   ├── image_analyzer.py
+│   │   ├── evidence_validator.py
+│   │   ├── risk_assessor.py
+│   │   └── decision_engine.py
+│   │
+│   ├── evaluation/
+│   │   └── evaluation_scripts/
+│   │
+│   ├── utils/
+│   └── main.py
+│
+├── README.md
+├── LICENSE
+└── .gitignore
+
+## Technologies Used
+
+- Python
+- Multimodal AI Models
+- Large Language Models (LLMs)
+- AI Agent Architecture
+- Prompt Engineering
+- Data Processing
+- CSV Processing
+- Automated Evaluation Pipelines
+
+
+---
+
+## AI Approach
+
+The system uses a structured AI reasoning pipeline instead of a single model call.
+
+The approach focuses on:
+
+- Separating responsibilities between agents
+- Improving explainability
+- Reducing incorrect claim decisions
+- Making outputs easier to evaluate
+
+
+---
+
+## Design Decisions
+
+### Why Multi-Agent Architecture?
+
+A single AI call can mix responsibilities and produce inconsistent reasoning.
+
+Breaking the workflow into agents provides:
+
+- Better modularity
+- Easier debugging
+- More explainable decisions
+- Independent improvement of components
+
+
+---
+
+## Trade-Offs
+
+### Accuracy vs Speed
+
+More analysis steps improve reasoning quality but increase processing time.
+
+### Automation vs Human Review
+
+The system assists decision-making but complex insurance scenarios may still require human validation.
+
+### Model Cost vs Performance
+
+Higher capability multimodal models provide stronger reasoning but increase operational costs.
+
+---
+
+## Possible Improvements
+
+Future enhancements:
+
+- Real-time claim processing API
+- Web dashboard
+- Advanced fraud detection
+- More object categories
+- Larger evaluation dataset
+- Model performance monitoring
+
+---
+
+## Learning Outcomes
+
+Through this project, I explored:
+
+- Building AI agent workflows
+- Designing multimodal AI systems
+- Handling real-world decision pipelines
+- Evaluating AI-generated outputs
+- Building explainable AI applications
+
+
+---
+
+## Author
+
+Developed by **Chaitanya Rastogi**
+
+Computer Science Undergraduate  
+Interested in AI, Cloud Computing, and Scalable Software Systems
+
+---
+
+## License
+
+This project is licensed under the MIT License.
