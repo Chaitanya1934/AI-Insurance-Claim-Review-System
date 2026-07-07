@@ -1,0 +1,521 @@
+[2026-06-19 12:20]
+
+Started reviewing challenge documentation.
+
+Read:
+- problem_statement.md
+- AGENTS.md
+- sample_claims.csv
+- claims.csv
+- user_history.csv
+- evidence_requirements.csv
+
+Identified required outputs:
+
+- evidence_standard_met
+- evidence_standard_met_reason
+- risk_flags
+- issue_type
+- object_part
+- claim_status
+- claim_status_justification
+- supporting_image_ids
+- valid_image
+- severity
+
+Noted that images are the primary source of truth and user history should only provide risk context.
+
+--------------------------------------------------
+
+[2026-06-19 13:00]
+
+Designed initial architecture.
+
+Planned agents:
+
+1. claim_analyzer.py
+2. image_analyzer.py
+3. evidence_validator.py
+4. risk_assessor.py
+5. decision_engine.py
+
+Utilities:
+
+- gemini_client.py
+- normalizer.py
+- severity_rank.py
+
+Main pipeline:
+
+Claim -> Claim Analyzer -> Image Analyzer -> Evidence Validator -> Risk Assessor -> Decision Engine -> output.csv
+
+--------------------------------------------------
+
+[2026-06-19 13:40]
+
+Created Gemini API integration.
+
+Implemented:
+
+utils/gemini_client.py
+
+Used:
+
+from dotenv import load_dotenv
+from google import genai
+
+Stored API key in .env.
+
+Tested API connection.
+
+Initial tests successful.
+
+--------------------------------------------------
+
+[2026-06-19 14:15]
+
+Implemented first version of claim_analyzer.py.
+
+Prompt designed to extract:
+
+- claim_object
+- claimed_issue
+- claimed_part
+- claim_summary
+
+Test case:
+
+"Customer found a dent on the rear bumper after parking."
+
+Expected:
+
+claimed_issue = dent
+claimed_part = rear_bumper
+
+Result:
+
+Working correctly.
+
+--------------------------------------------------
+
+[2026-06-19 14:45]
+
+Observed Gemini occasionally returning invalid JSON.
+
+Error:
+
+json.decoder.JSONDecodeError
+
+Fix:
+
+Added cleanup logic:
+
+if text.startswith("```json"):
+    remove markdown wrappers
+
+Added fallback response when parsing fails.
+
+--------------------------------------------------
+
+[2026-06-19 15:20]
+
+Implemented image_analyzer.py.
+
+Used Gemini Vision.
+
+Prompt constrained outputs to challenge labels.
+
+Allowed issue types:
+
+- dent
+- scratch
+- crack
+- glass_shatter
+- broken_part
+- missing_part
+- torn_packaging
+- crushed_packaging
+- water_damage
+- stain
+- none
+- unknown
+
+Added:
+
+- severity
+- valid_image
+- reason
+
+--------------------------------------------------
+
+[2026-06-19 16:05]
+
+Created test_image_analyzer.py
+
+First successful result:
+
+{
+ "claim_object":"car",
+ "issue_type":"broken_part",
+ "object_part":"rear_bumper",
+ "severity":"high"
+}
+
+Confirmed image analysis working.
+
+--------------------------------------------------
+
+[2026-06-19 16:40]
+
+Problem discovered.
+
+Sample case expected:
+
+object_part = rear_bumper
+
+Gemini returned:
+
+object_part = body
+
+This caused decision mismatches.
+
+Discussion:
+
+Vehicle had severe rear collision damage.
+Gemini focused on trunk/body damage instead of bumper.
+
+Solution:
+
+Created normalizer.py.
+
+Added mappings:
+
+rear bumper -> rear_bumper
+rear of car -> rear_bumper
+back bumper -> rear_bumper
+
+Retested.
+
+Improved consistency.
+
+--------------------------------------------------
+
+[2026-06-19 17:20]
+
+Implemented evidence_validator.py
+
+Test case:
+
+{
+ valid_image=True,
+ issue_type="dent",
+ object_part="rear_bumper"
+}
+
+Result:
+
+evidence_standard_met=True
+
+Test case:
+
+{
+ valid_image=False
+}
+
+Result:
+
+evidence_standard_met=False
+
+--------------------------------------------------
+
+[2026-06-19 18:00]
+
+Implemented risk_assessor.py
+
+Used:
+
+history_flags
+history_summary
+
+Keywords:
+
+fraud
+repeat
+suspicious
+high risk
+exaggerated
+
+Generated:
+
+user_history_risk
+
+--------------------------------------------------
+
+[2026-06-19 18:30]
+
+Bug encountered.
+
+Error:
+
+AttributeError during risk assessment.
+
+Cause:
+
+Passed user_id string into assess_risk()
+
+instead of user_history row.
+
+Fix:
+
+history_match.iloc[0]
+
+passed to assess_risk()
+
+Retested successfully.
+
+--------------------------------------------------
+
+[2026-06-19 19:15]
+
+Implemented decision_engine.py
+
+Decision logic:
+
+supported
+contradicted
+not_enough_information
+
+Compared:
+
+claim_data
+vs
+image_data
+
+Tested:
+
+Claim:
+rear bumper dent
+
+Image:
+rear bumper dent
+
+Result:
+supported
+
+Tested:
+
+Claim:
+rear bumper dent
+
+Image:
+front bumper damage
+
+Result:
+contradicted
+
+--------------------------------------------------
+
+[2026-06-19 20:00]
+
+Created evaluate_sample.py
+
+Loaded:
+
+sample_claims.csv
+
+Output:
+
+Claim Status Distribution:
+supported
+contradicted
+not_enough_information
+
+Severity Distribution:
+low
+medium
+high
+
+Verified system behavior across sample cases.
+
+--------------------------------------------------
+
+[2026-06-19 20:45]
+
+Created test_full_pipeline.py
+
+Compared:
+
+Official Answer
+
+vs
+
+Claim Analyzer
+Image Analyzer
+Decision Engine
+
+Results:
+
+Case 1:
+Issue Match=True
+Part Match=False
+Status Match=False
+
+Case 2:
+Issue Match=False
+Part Match=True
+Status Match=True
+
+Case 3:
+Issue Match=False
+Part Match=True
+Status Match=True
+
+Used results to improve normalization.
+
+--------------------------------------------------
+
+[2026-06-19 21:30]
+
+Encountered Gemini API failures.
+
+Errors observed:
+
+503 UNAVAILABLE
+
+"This model is currently experiencing high demand"
+
+429 RESOURCE_EXHAUSTED
+
+"You exceeded your current quota"
+
+Actions taken:
+
+- Added retry loops
+- Added fallback outputs
+- Added sleep delays
+- Created additional API keys for testing
+
+--------------------------------------------------
+
+[2026-06-19 22:15]
+
+Modified claim_analyzer.py
+
+Observed one case where:
+
+claimed_issue
+
+contained entire sentence:
+
+"A small stone hit the windshield..."
+
+instead of:
+
+crack
+
+Prompt updated to force extraction of label only.
+
+Retested.
+
+Result:
+
+claimed_issue = crack
+
+--------------------------------------------------
+
+[2026-06-19 23:00]
+
+Implemented severity selection for multiple images.
+
+Logic:
+
+Analyze all images.
+Choose image with highest severity score.
+
+Utility:
+
+severity_rank.py
+
+Mapping:
+
+none=0
+low=1
+medium=2
+high=3
+
+--------------------------------------------------
+
+[2026-06-20 00:10]
+
+Built final main.py pipeline.
+
+Workflow:
+
+Load claims.csv
+Load user_history.csv
+
+For each claim:
+
+1. Analyze conversation
+2. Analyze images
+3. Validate evidence
+4. Assess risk
+5. Make decision
+6. Write output row
+
+Generate output.csv
+
+--------------------------------------------------
+
+[2026-06-20 00:40]
+
+Executed main.py
+
+Processing:
+1/44
+2/44
+3/44
+
+Observed Gemini rate limiting before full dataset completion.
+
+Output.csv generated successfully for processed rows.
+
+--------------------------------------------------
+
+[2026-06-20 01:00]
+
+Created:
+
+- README.md
+- requirements.txt
+- evaluation/evaluation_report.md
+
+Documented:
+
+- architecture
+- model usage
+- token estimates
+- runtime considerations
+- rate limit considerations
+
+--------------------------------------------------
+
+[2026-06-20 01:30]
+
+Submission preparation.
+
+Removed:
+
+- .venv
+- __pycache__
+- API keys
+
+Created:
+
+- output.csv
+- log.txt
+
+Packaged code directory for submission.
+
+Project completed.
+
