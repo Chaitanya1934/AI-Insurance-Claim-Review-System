@@ -1,3 +1,7 @@
+![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google-Gemini-orange)
+![AI](https://img.shields.io/badge/AI-Multimodal-success)
+![License](https://img.shields.io/badge/License-MIT-green)
 # AI Insurance Claim Review System
 
 An AI-powered multimodal claim verification system that analyzes insurance claims using visual evidence, user claim descriptions, historical patterns, and intelligent decision-making agents.
