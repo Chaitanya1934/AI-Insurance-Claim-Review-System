@@ -95,79 +95,42 @@ Combines outputs from all agents and produces:
 
 ## System Workflow
 
+```mermaid
+flowchart TD
+    A[User Claim + Images + User History]
+    A --> B[Image Analysis Agent]
+    B --> C[Evidence Validation Agent]
+    C --> D[Risk Assessment Agent]
+    D --> E[Decision Engine]
+    E --> F[Final Claim Status]
+    F --> G[Structured Explanation]
+```
+##  Output Schema
 
-User Claim + Images + History
-
-↓
-
-Image Analysis Agent
-
-↓
-
-Evidence Validation Agent
-
-↓
-
-Risk Assessment Agent
-
-↓
-
-Decision Engine
-
-↓
-
-Final Claim Status + Explanation
-
-
----
-
-## Output Generated
-Field ---> Description
-
-evidence_standard_met---> Boolean indicating whether provided evidence is sufficient
-
-evidence_standard_met_reason---> Detailed explanation of the evidence evaluation
-
-risk_flags---> List of detected risk indicators or anomalies
-
-issue_type---> Type of damage or problem detected
-
-object_part---> "Specific affected component (e.g., bumper, screen)"
-
-claim_status---> Final claim decision status
-
-claim_status_justification---> Comprehensive reasoning behind the final decision
-
-supporting_image_ids---> IDs of images validating the decision
-
-valid_image---> Image usability and integrity check
-
-severity---> Estimated damage severity level
+| Field | Description |
+|--------|-------------|
+| evidence_standard_met | Indicates whether sufficient evidence was provided |
+| evidence_standard_met_reason | Explanation for the evidence validation decision |
+| risk_flags | Detected suspicious patterns or anomalies |
+| issue_type | Identified damage type |
+| object_part | Affected component of the object |
+| claim_status | Supported, Contradicted or Not Enough Information |
+| claim_status_justification | AI-generated explanation behind the decision |
+| supporting_image_ids | Images used as supporting evidence |
+| valid_image | Indicates whether uploaded images are usable |
+| severity | Estimated damage severity (Low / Medium / High) |
 
 ## Project Structure
 
-
 AI-Insurance-Claim-Review-System
 
-│
-├── code/
-│   ├── agents/
-│   │   ├── claim_analyzer.py
-│   │   ├── image_analyzer.py
-│   │   ├── evidence_validator.py
-│   │   ├── risk_assessor.py
-│   │   └── decision_engine.py
-│   │
-│   ├── evaluation/
-│   │   └── evaluation_scripts/
-│   │
-│   ├── utils/
-│   └── main.py
-│
-├── README.md
-├── LICENSE
-└── .gitignore
-
+| Directory | Purpose |
+|-----------|----------|
+| code/agents | Core AI agents responsible for claim analysis |
+| code/evaluation | Evaluation scripts and benchmarking |
+| code/utils | Helper functions and utilities |
+| code/main.py | Entry point of the application |
+| README.md | Project documentation |
 ## Technologies Used
 
 - Python
